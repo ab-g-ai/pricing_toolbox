@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abhinav Kumar | AI toolbox for engineering workflows</title>
+<meta name="description" content="How an AI toolbox connects a language model to Slack, Kafka, data and observability tools through MCP.">
+<style>
+:root{--bg:#fbfcfb;--ink:#17211d;--mut:#55635c;--line:#cfd9d3;--acc:#0b6b4f;--soft:#e9f2ed}
+@media(prefers-color-scheme:dark){:root{--bg:#121815;--ink:#e8efeb;--mut:#9fb0a7;--line:#33413a;--acc:#6fd0aa;--soft:#1b2621}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header,footer{max-width:860px;margin:auto;padding:0 22px}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding-top:28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+header b{font-size:19px}header span{color:var(--mut);flex:1 1 260px}a{color:var(--acc)}
+h1{font:600 clamp(30px,5.6vw,46px)/1.12 Georgia,"Times New Roman",serif;margin:52px 0 16px;max-width:17em;text-wrap:balance}
+h2{font:600 26px/1.25 Georgia,"Times New Roman",serif;margin:56px 0 10px}p{max-width:66ch;margin:0 0 14px}.lead{font-size:19px;color:var(--mut)}
+svg{width:100%;height:auto;display:block}.scroll{overflow-x:auto;margin:20px 0}.scroll svg{min-width:620px}
+svg rect{fill:var(--soft);stroke:var(--line)}svg .hot{stroke:var(--acc);stroke-width:2}svg text{fill:var(--ink);font:600 15px system-ui,sans-serif;text-anchor:middle}svg .s{fill:var(--mut);font-weight:400;font-size:13px}svg path{stroke:var(--mut);stroke-width:1.5;fill:none;marker-start:url(#b);marker-end:url(#a)}marker path{fill:var(--mut);stroke:none;marker:none}
+ol{padding:0;margin:20px 0;list-style:none;counter-reset:n}ol li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;padding:14px 0;border-top:1px solid var(--line)}ol li:before{content:counter(n);color:var(--acc);font-weight:700}
+code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}ol code{display:block;background:var(--soft);padding:8px 12px;border-radius:6px;margin-top:8px}
+dl{margin:18px 0}dt{font-weight:650;margin-top:18px}dd{margin:2px 0 0;color:var(--mut);max-width:66ch}
+.note{font-size:15px;color:var(--mut)}footer{margin-top:64px;padding-top:18px;padding-bottom:40px;border-top:1px solid var(--line);color:var(--mut);font-size:15px}
+</style></head><body>
+<header><b>Abhinav Kumar</b><span>Senior Software Engineer, backend and distributed systems</span><a href="https://www.linkedin.com/in/abhinav-kumar-998489140">LinkedIn</a></header>
+<main>
+<h1>An AI toolbox that works where engineers already do</h1>
+<p class="lead">Answering a production question often means checking Slack, a Kafka topic, a database and two dashboards. An AI toolbox lets an engineer ask once and have an agent gather the evidence.</p>
+<p>My work in this area covers connecting Claude to engineering systems through the Model Context Protocol (MCP), agents that answer customer support questions, and AI in code review and CI/CD. This page explains the general design. It leaves out company-specific details.</p>
+<h2>How the pieces fit</h2>
+<p>The model reads and writes text. It has no direct access to any system. A separate tool runner receives its requests, decides whether they are allowed, and carries them out.</p>
+<div class="scroll"><svg viewBox="0 0 800 300" role="img" aria-label="Slack, code review and CI/CD connect to an agent. The agent exchanges messages with the model and sends tool requests to a tool runner, which reaches Kafka, databases and Trino, and logs and metrics through MCP.">
+<defs><marker id="a" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L9 4L0 8z"/></marker><marker id="b" markerWidth="9" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M9 0L0 4L9 8z"/></marker></defs>
+<rect x="5" y="155" width="150" height="90" rx="8"/><text x="80" y="188">Where you ask</text><text class="s" x="80" y="210">Slack, code review,</text><text class="s" x="80" y="228">CI/CD</text>
+<rect x="215" y="155" width="150" height="90" rx="8"/><text x="290" y="195">Agent</text><text class="s" x="290" y="217">skills and history</text>
+<rect x="215" y="10" width="150" height="80" rx="8"/><text x="290" y="45">Model</text><text class="s" x="290" y="67">text in, text out</text>
+<rect class="hot" x="425" y="155" width="150" height="90" rx="8"/><text x="500" y="195">Tool runner</text><text class="s" x="500" y="217">guardrails, MCP client</text>
+<rect x="645" y="55" width="150" height="65" rx="8"/><text x="720" y="93">Slack, Kafka</text>
+<rect x="645" y="142" width="150" height="65" rx="8"/><text x="720" y="180">Databases, Trino</text>
+<rect x="645" y="229" width="150" height="65" rx="8"/><text x="720" y="267">Logs, metrics</text>
+<path d="M157 200H213"/><path d="M290 153V92"/><path d="M367 200H423"/><path d="M577 180L643 92"/><path d="M577 198L643 178"/><path d="M577 222L643 262"/></svg></div>
+<h2>One question, start to finish</h2>
+<p>An invented example: an engineer asks in Slack, “Why is the orders consumer falling behind?”</p>
+<ol>
+<li><div>The agent loads the skill for this kind of question. A skill is a short Markdown file that sets out the steps, useful tools and limits.</div></li>
+<li><div>The model sees the question, the skill and the list of available tools. It asks for the first piece of evidence.<code>get_consumer_lag {"group": "orders", "minutes": 60}</code></div></li>
+<li><div>The tool runner checks the request, calls the Kafka MCP server and returns a short result.<code>{"lag": 48200, "started": "14:05", "partitions_affected": 1}</code></div></li>
+<li><div>Only one partition is behind, so the model asks for error logs from 14:05. This loop repeats until it has enough evidence or reaches a step limit.</div></li>
+<li><div>The agent replies in the Slack thread with a likely cause and the evidence behind it. The engineer decides what to do.</div></li>
+</ol>
+<h2>Design choices that matter</h2>
+<dl>
+<dt>Standardize the connection</dt><dd>With MCP, every system describes its tools in the same way. A new system can be added without rewriting the agent.</dd>
+<dt>Keep team knowledge in skills</dt><dd>Runbooks written as Markdown can be reviewed and improved by the people who use them, separately from the agent code.</dd>
+<dt>Enforce limits outside the model</dt><dd>Instructions in a prompt can be missed. Permissions, read-only access and time limits belong in the tool runner, where they always apply.</dd>
+<dt>Return small results</dt><dd>The model has to read everything a tool sends back. A focused summary costs less and is easier to interpret than raw logs.</dd>
+<dt>Show the evidence</dt><dd>An answer that links to its source can be checked. When the evidence is thin, the agent should say so and hand over to a person.</dd>
+</dl>
+</main><footer>Written by Abhinav Kumar. Examples and data on this page are invented.</footer>
+</body></html>
